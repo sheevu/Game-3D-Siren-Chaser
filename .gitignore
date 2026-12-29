@@ -27,3 +27,5 @@ desktop.ini
 *.swo
 .vscode/
 .idea/
+node_modules/
+smoke.html

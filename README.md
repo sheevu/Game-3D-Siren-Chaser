@@ -1,3 +1,18 @@
+# Siren Chaser • Lucknow 108
+
+Open the bundled **index.html** in a WebGL2 browser or run `npm ci && npm run dev` with Node 24. Rebuild after changes with `npm run build`. The game uses 47 of the repository's lightweight GLB models and works without a CDN.
+
+Deliver the patient to KGMU in 115 seconds. Steer with A/D, change speed with W/S, boost with Shift, clear traffic with H and kick with Space. Esc pauses. Touch controls appear on small screens and touch devices.
+
+- Earn 200 points for each damage-free district.
+- Cover the 360 m from Indira Nagar through Aliganj in under 12 seconds for a 750-point metro bonus. Save nitro for this stretch.
+- Select a vehicle and driver in the garage. Your selections and best successful rescue score stay in this browser.
+- The HUD respects display cutouts. The renderer caps pixel count and adjusts resolution in response to frame times.
+
+Run `npm test` with Chromium installed. Set CHROME to the browser executable if it is outside /usr/bin/chromium. The suite runs the simulation, checks HUD bounds at 14 viewport sizes, then exercises the live game in a phone-sized Chromium window. See [the audit](AUDIT.md) for design limits.
+
+---
+
 # Game-3D-Siren-Chaser
 
 3D asset library and procedural asset generator for **Siren Chaser (Lucknow 108 Ambulance Game)** — 151 game-ready models (full-res and lightweight tiers), 562 standalone PBR texture atlases, preview contact sheets, structured inventory metadata, and Blender Python build scripts.

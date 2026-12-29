@@ -1,0 +1,35 @@
+{
+  "name": "game",
+  "version": "1.0.0",
+  "description": "3D asset library and procedural asset generator for **Siren Chaser (Lucknow 108 Ambulance Game)** — 151 game-ready models (full-res and lightweight tiers), 562 standalone PBR texture atlases, preview contact sheets, structured inventory metadata, and Blender Python build scripts.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "dev": "vite --host 0.0.0.0",
+    "smoke": "SMOKE=1 node build.cjs",
+    "test": "npm run build && npm run smoke && node verify.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sheevu/Game-3D-Siren-Chaser.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sheevu/Game-3D-Siren-Chaser/issues"
+  },
+  "homepage": "https://github.com/sheevu/Game-3D-Siren-Chaser#readme",
+  "dependencies": {
+    "three": "^0.188.0",
+    "vite": "^6.4.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

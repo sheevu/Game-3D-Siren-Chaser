@@ -1,0 +1,438 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width, initial-scale=1,user-scalable=no,viewport-fit=cover"
+/><title>Siren Chaser • Lucknow 108</title>
+<style>
+  * {
+    box-sizing: border-box;
+    touch-action: none;
+    user-select: none;
+  }
+  body {
+    height: 100vh;
+    margin: 0;
+    background: #111927;
+    color: white;
+    font: bold 14px Arial;
+    overflow: hidden;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+  #hud {
+    z-index: 1;
+    position: fixed;
+    inset: 3%;
+    pointer-events: none;
+    text-shadow: 0 2px 4px #101424;
+  }
+  .panel,
+  button {
+    background: #10192ded;
+    border: 1px solid #ffffff45;
+    border-radius: 10px;
+    padding: 12px 17px;
+    color: white;
+  }
+  button {
+    font: bold 14px Arial;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  button:hover,
+  .go {
+    background: #ffca32;
+    color: #14172b;
+  }
+  .go {
+    font: italic 900 20px Arial;
+    padding: 14px 26px;
+    border: 0;
+    box-shadow: 0 4px #bd5a20;
+  }
+  strong {
+    font: italic 1000 26px Arial;
+    letter-spacing: -1px;
+  }
+  em {
+    color: #ffce38;
+  }
+  small {
+    font: 800 11px Arial;
+    letter-spacing: 1.2px;
+  }
+  #route,
+  #actions,
+  #notice,
+  #touch {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    text-align: center;
+  }
+  #route {
+    top: 0;
+    width: min(40%, 480px);
+  }
+  i {
+    display: block;
+    background: #465267;
+    height: 7px;
+    border-radius: 6px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  b {
+    display: block;
+    background: #ffcc32;
+    height: 100%;
+  }
+  #clock {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  #vitals {
+    position: absolute;
+    bottom: 0;
+    width: 190px;
+  }
+  #speed {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    text-align: right;
+  }
+  #mph {
+    font-size: 56px;
+    letter-spacing: -3px;
+  }
+  #actions {
+    bottom: 1%;
+    line-height: 2;
+  }
+  #notice {
+    top: 21%;
+    font: italic 1000 30px Arial;
+    color: #ffdf43;
+    text-shadow:
+      2px 3px #231328,
+      -1px -1px #231328;
+  }
+  #touch {
+    bottom: 0;
+    display: none;
+  }
+  #help {
+    margin-top: 12px;
+    background: #10192dbb;
+    border-radius: 6px;
+    padding: 3px 12px;
+    font-size: 12px;
+  }
+  #shade {
+    z-index: 2;
+    position: fixed;
+    inset: 0;
+    background: #09132999;
+    display: grid;
+    place-items: center;
+  }
+  #menu {
+    width: min(390px, 95vw);
+    text-align: center;
+    padding: 24px;
+    line-height: 2;
+    max-height: 95vh;
+    overflow: auto;
+    touch-action: pan-y;
+  }
+  #menu button {
+    margin: 6px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (pointer: coarse), (max-width: 760px) {
+    #touch {
+      display: flex;
+      gap: 4px;
+    }
+    #touch button {
+      padding: 14px 10px;
+    }
+    #help {
+      display: none;
+    }
+    #vitals,
+    #speed {
+      bottom: 60px;
+      scale: 0.75;
+      transform-origin: bottom left;
+    }
+    #speed {
+      transform-origin: bottom right;
+    }
+    #actions {
+      bottom: 18%;
+    }
+    #brand {
+      display: none;
+    }
+    #route {
+      left: 0;
+      transform: none;
+      width: 58%;
+      font-size: 10px;
+    }
+    #clock strong {
+      font-size: 18px;
+    }
+    .panel {
+      padding: 9px;
+    }
+    #notice {
+      font-size: 20px;
+    }
+    #hud {
+      inset: 2%;
+    }
+  }
+  #radar {
+    position: absolute;
+    top: 75px;
+    right: 0;
+    width: 76px;
+    height: 116px;
+    background: repeating-linear-gradient(
+      90deg,
+      #121d30ce 0 23px,
+      #ffffff88 23px 24px
+    );
+    border: 2px solid #ffffff8c;
+    border-radius: 9px;
+  }
+  #radar span {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+  }
+  @media (max-height: 540px) {
+    #radar {
+      display: none;
+    }
+  }
+  /* responsive */
+  #hud {
+    inset: max(12px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+  #mission {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+  }
+  body:not([data-mode="run"]) :is(#touch, #pause) {
+    display: none;
+  }
+  #menu {
+    max-height: 90dvh;
+    padding: 14px;
+    overscroll-behavior: contain;
+  }
+  #menu * {
+    touch-action: pan-y;
+  }
+  #menu h2,
+  #menu p {
+    margin: 4px 0;
+    line-height: 1.3;
+  }
+  #menu button {
+    min-height: 44px;
+    margin: 3px;
+    padding: 9px;
+  }
+  #notice {
+    top: max(90px, 21%);
+    font-size: clamp(15px, 3vw, 30px);
+  }
+  #pause {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px;
+  }
+  #actions {
+    bottom: 2%;
+  }
+  body[data-mode="garage"] #menu {
+    margin-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  @media (max-width: 900px), (pointer: coarse), (max-height: 540px) {
+    #brand,
+    #help {
+      display: none !important;
+    }
+    #route {
+      width: min(58%, 380px);
+      left: 0;
+      transform: none;
+      font-size: clamp(10px, 2vw, 14px);
+      white-space: normal;
+      padding: 8px;
+    }
+    #clock {
+      gap: 3px;
+    }
+    #clock strong {
+      font-size: 18px;
+      padding: 8px;
+    }
+    #touch {
+      display: flex;
+      gap: 4px;
+      width: min(100%, 560px);
+    }
+    #touch button {
+      flex: 1;
+      padding: 0;
+      font-size: clamp(10px, 2vw, 14px);
+      min-height: 48px;
+    }
+    #speed,
+    #vitals {
+      bottom: 58px;
+      scale: 1;
+      padding: 8px;
+      width: 44%;
+      max-width: 160px;
+    }
+    #mph {
+      font-size: 26px;
+    }
+    #score {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 0;
+    }
+    #speed br,
+    #vitals br {
+      display: none;
+    }
+    #vitals small {
+      font-size: 10px;
+    }
+    #vitals i {
+      height: 4px;
+      margin: 2px;
+    }
+    #actions {
+      bottom: 0;
+      max-width: 100%;
+    }
+    #actions button {
+      font-size: 14px;
+      padding: 12px;
+      min-height: 44px;
+    }
+    #radar {
+      top: 58px;
+      width: 54px;
+      height: 90px;
+    }
+  }
+  @media (max-width: 460px) {
+    #route {
+      width: calc(100% - 120px);
+    }
+    #mission {
+      letter-spacing: 0;
+    }
+    #notice {
+      top: 155px;
+    }
+  }
+  @media (max-height: 540px) {
+    #notice {
+      top: 26%;
+    }
+    #vitals,
+    #speed {
+      bottom: 55px;
+      max-width: 130px;
+    }
+    body[data-mode="ready"] :is(#vitals, #speed) {
+      display: none;
+    }
+    body[data-mode="garage"] #shade {
+      justify-items: end;
+      align-items: center !important;
+    }
+    body[data-mode="garage"] #menu {
+      width: 48vw;
+      margin: 0 8px 0 0;
+      padding: 5px;
+    }
+    #menu h2 {
+      font-size: 16px;
+    }
+    #menu button {
+      font-size: 12px;
+      padding: 5px;
+    }
+  }
+  @media (min-width: 901px) and (pointer: fine) and (min-height: 541px) {
+    #actions {
+      max-width: calc(100% - 410px);
+    }
+    #help {
+      white-space: normal;
+    }
+  }
+</style>
+<div id="hud">
+  <span id="brand" class="panel" style="display: inline-block"
+    ><strong>SIREN <em>CHASER</em></strong
+    ><br /><small>LUCKNOW &nbsp; ✚ &nbsp; 108</small></span
+  >
+  <div id="route" class="panel">
+    <span id="area"></span> &nbsp; → &nbsp; KGMU <em>✚</em
+    ><i><b id="progress"></b></i><small id="mission"></small>
+  </div>
+  <div id="clock">
+    <strong class="panel" id="time"></strong
+    ><button id="pause" aria-label="Pause">❚❚</button>
+  </div>
+  <div id="radar"></div>
+  <div id="notice">LOADING LUCKNOW…</div>
+  <div id="vitals" class="panel">
+    <small>♥ PATIENT <span id="health"></span></small
+    ><i><b id="hp" style="background: #45edaa"></b></i><br /><small
+      >ϟ NITRO</small
+    ><i><b id="fuel" style="background: #49caff"></b></i>
+  </div>
+  <div id="speed" class="panel">
+    <small id="score"></small><br /><strong id="mph"></strong> <em>KM/H</em>
+  </div>
+  <div id="actions" hidden>
+    <button id="start" class="go">START RESCUE &nbsp; ▶</button>
+    <button id="garage">GARAGE</button>
+    <div id="help">
+      A D &nbsp; Steer　 W S &nbsp; Speed　 Shift &nbsp; Nitro　 H &nbsp;
+      Siren　 Space &nbsp; Kick
+    </div>
+  </div>
+  <div id="touch"></div>
+</div>
+<div id="shade" hidden><div id="menu" class="panel"></div></div>
+<!--game-->
