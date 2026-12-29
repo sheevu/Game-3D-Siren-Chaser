@@ -1,0 +1,8 @@
+# Requirements for regenerating 3D assets from tools/asset-generator/
+# Tested with Blender 5.2 LTS (embedded Python 3.13) or standalone Python 3.13 + bpy.
+numpy>=2.0.0
+pillow>=10.0.0
+scipy>=1.13.0
+
+# Optional when running outside Blender's embedded runtime:
+# bpy>=4.2.0

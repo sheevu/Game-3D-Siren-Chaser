@@ -1,0 +1,24 @@
+# Default line endings
+* text=auto
+
+# Text source & docs
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Binary 3D models & images
+*.glb binary
+*.gltf binary
+*.fbx binary
+*.bin binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.ttc binary
